@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="DiffRaster.vcxproj" Id="81ff56c0-2b42-4c64-b550-ef3b223d91e3" />
+</Solution>
