@@ -11,9 +11,11 @@ public:
     {
     }
 
-    DualNumber(float real)
+    DualNumber(float real, unsigned int whichDerivative = NUM_DERIVATIVES)
         : m_real(real)
     {
+        if (whichDerivative < NUM_DERIVATIVES)
+            m_dual[whichDerivative] = 1.0f;
     }
 
     float m_real = {};
@@ -23,7 +25,7 @@ public:
 };
 
 //----------------------------------------------------------------------
-// Math Operations
+// Scalar Math Operations
 //----------------------------------------------------------------------
 template <size_t N>
 inline DualNumber<N> operator + (const DualNumber<N>& a, const DualNumber<N>& b)
@@ -132,4 +134,44 @@ inline DualNumber<N> SmoothStep(DualNumber<N> x)
     // f(x) = 3x^2 - 2x^3
     // f'(x) = 6x - 6x^2
     return x * x * (DualNumber<N>(3) - DualNumber<N>(2) * x);
+}
+
+//----------------------------------------------------------------------
+// Vector and Matrix Math Operations
+//----------------------------------------------------------------------
+
+template <size_t NDerivs, size_t NVecSize>
+inline DualNumber<NDerivs> Dot(const std::array<DualNumber<NDerivs>, NVecSize>& A, const std::array<DualNumber<NDerivs>, NVecSize>& B)
+{
+    DualNumber<NDerivs> ret;
+    for (size_t i = 0; i < NVecSize; ++i)
+        ret = ret + A[i] * B[i];
+    return ret;
+}
+
+template <size_t NDerivs, size_t Width, size_t Height>
+inline std::array<DualNumber<NDerivs>, Height> Multiply(const std::array<DualNumber<NDerivs>, Width>& vec, const std::array<std::array<DualNumber<NDerivs>, Height>, Width>& mat)
+{
+    std::array<DualNumber<NDerivs>, Height> ret;
+
+    for (size_t outIndex = 0; outIndex < Height; ++outIndex)
+    {
+        ret[outIndex] = DualNumber<NDerivs>(0.0f);
+
+        for (size_t readIndex = 0; readIndex < Width; ++readIndex)
+            ret[outIndex] = ret[outIndex] + vec[readIndex] * mat[readIndex][outIndex];
+    }
+
+    return ret;
+}
+
+template <size_t NDerivs>
+inline std::array<DualNumber<NDerivs>, 4> Project(const std::array<DualNumber<NDerivs>, 4>& vec, const std::array<std::array<DualNumber<NDerivs>, 4>, 4>& mat)
+{
+    std::array<DualNumber<NDerivs>, 4> ret = Multiply(vec, mat);
+    ret[0] = ret[0] / ret[3];
+    ret[1] = ret[1] / ret[3];
+    ret[2] = ret[2] / ret[3];
+    ret[3] = ret[3] / ret[3];
+    return ret;
 }

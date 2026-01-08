@@ -16,5 +16,6 @@
       <Filter>stb</Filter>
     </ClInclude>
     <ClInclude Include="DualNumbers.h" />
+    <ClInclude Include="RenderTypes.h" />
   </ItemGroup>
 </Project>
